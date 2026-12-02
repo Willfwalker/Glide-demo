@@ -1,0 +1,9 @@
+{
+  "scripts": {
+    "env:dev": "./scripts/switch-env.sh dev",
+    "env:prod": "./scripts/switch-env.sh prod"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.56.0"
+  }
+}

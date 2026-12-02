@@ -1,0 +1,24 @@
+{
+  "framework": "nextjs",
+  "buildCommand": "npm run build",
+  "devCommand": "npm run dev",
+  "installCommand": "npm install",
+  "outputDirectory": ".next",
+  "regions": ["sfo1"],
+  "env": {
+    "NEXT_PUBLIC_API_URL": "https://glide-5246.vercel.app/api",
+    "NEXT_PUBLIC_GENOA_API_URL": "https://glide-5246.vercel.app/api",
+    "NEXT_PUBLIC_AI_TOOLS_API_URL": "https://glide-one.vercel.app/api",
+    "AI_TOOLS_BACKEND_URL": "https://glide-one.vercel.app"
+  },
+  "rewrites": [
+    {
+      "source": "/auth/:path*",
+      "destination": "https://glide-5246.vercel.app/auth/:path*"
+    },
+    {
+      "source": "/api/((?!lecture-notes).*)",
+      "destination": "https://glide-5246.vercel.app/api/$1"
+    }
+  ]
+}

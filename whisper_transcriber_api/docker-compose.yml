@@ -1,0 +1,80 @@
+version: '3.8'
+
+services:
+  whisper-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: production
+    container_name: whisper-transcriber-api
+    ports:
+      - "8000:8000"
+    environment:
+      # Application settings
+      - NODE_ENV=development
+      - HOST=0.0.0.0
+      - PORT=8000
+      - WORKERS=1
+      
+      # Whisper configuration
+      - WHISPER_MODEL_SIZE=base
+      
+      # GPU optimization
+      - TORCH_CUDA_ARCH_LIST=6.0;6.1;7.0;7.5;8.0;8.6+PTX
+      - PYTORCH_CUDA_ALLOC_CONF=max_split_size_mb:128
+      - CUDA_VISIBLE_DEVICES=0
+      - OMP_NUM_THREADS=4
+      
+      # Firebase (set these in .env file)
+      - FIREBASE_SERVICE_ACCOUNT_KEY=${FIREBASE_SERVICE_ACCOUNT_KEY}
+      - FIREBASE_PROJECT_ID=${FIREBASE_PROJECT_ID}
+      - FIREBASE_PRIVATE_KEY=${FIREBASE_PRIVATE_KEY}
+      - FIREBASE_CLIENT_EMAIL=${FIREBASE_CLIENT_EMAIL}
+    
+    volumes:
+      # Model cache (optional)
+      - whisper_models:/app/models
+      # Temporary files
+      - whisper_temp:/app/temp
+      # Logs
+      - whisper_logs:/app/logs
+    
+    # GPU access (requires nvidia-docker)
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    
+    # Health check
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    
+    # Restart policy
+    restart: unless-stopped
+    
+    # Logging
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  whisper_models:
+    driver: local
+  whisper_temp:
+    driver: local
+  whisper_logs:
+    driver: local
+
+# Network configuration (optional)
+networks:
+  default:
+    name: whisper-network

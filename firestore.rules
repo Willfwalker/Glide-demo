@@ -1,0 +1,235 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Users can read and write their own user document and all subcollections
+    match /users/{userId} {
+      // Users can read their own document
+      allow read: if request.auth != null && request.auth.uid == userId;
+
+      // Users can write to their own document, but subscription and tokens fields are managed by backend
+      allow write: if request.auth != null && request.auth.uid == userId &&
+        // Don't allow users to directly modify subscription or tokens fields
+        (!request.resource.data.keys().hasAny(['subscription', 'tokens']) ||
+         (request.resource.data.subscription == resource.data.subscription &&
+          request.resource.data.tokens == resource.data.tokens));
+
+      // Explicitly allow calendar_events subcollection
+      match /calendar_events/{eventId} {
+        allow read, write, create, delete: if request.auth != null && request.auth.uid == userId;
+      }
+
+      // Flashcard sets - owner has full access, others can read if shared
+      match /flashcard-sets/{setId} {
+        // Owner has full access
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+        // Other authenticated users can read if the set is shared
+        allow read: if request.auth != null && resource.data.isShared == true;
+
+        // Flashcards subcollection
+        match /flashcards/{cardId} {
+          // Owner has full access
+          allow read, write: if request.auth != null && request.auth.uid == userId;
+          // Other authenticated users can read flashcards if the parent set is shared
+          allow read: if request.auth != null &&
+            get(/databases/$(database)/documents/users/$(userId)/flashcard-sets/$(setId)).data.isShared == true;
+        }
+      }
+
+      // Allow other subcollections under user documents (todos, conversations, courses, etc.)
+      // EXCLUDING flashcard-sets which has specific rules above
+      match /todos/{todoId} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+      }
+      match /conversations/{convId} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+      }
+      match /courses/{courseId} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+      }
+      match /assignments/{assignmentId} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+      }
+      match /notes/{noteId} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+      }
+
+      // Subscription history (read-only for users, managed by backend webhooks)
+      match /subscription_history/{eventId} {
+        allow read: if request.auth != null && request.auth.uid == userId;
+        allow write: if false; // Only backend can write via admin SDK
+      }
+
+      // Token transactions (read-only for users, managed by backend)
+      match /token_transactions/{txId} {
+        allow read: if request.auth != null && request.auth.uid == userId;
+        allow write: if false; // Only backend can write via admin SDK
+      }
+
+      // Catch-all for any other user subcollections (owner only)
+      match /{subcollection}/{docId} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+      }
+    }
+
+    // Legacy conversations collection for backward compatibility
+    // (New conversations should be stored in users/{userId}/conversations)
+    match /conversations/{conversationId} {
+      allow read, write: if request.auth != null &&
+        (resource.data.userId == request.auth.uid || request.resource.data.userId == request.auth.uid);
+      allow create: if request.auth != null;
+    }
+
+    // Favorite courses collection - users can only access their own favorites
+    match /favorite_courses/{favoriteId} {
+      allow read, write: if request.auth != null &&
+        request.auth.uid == resource.data.userId;
+      allow create: if request.auth != null &&
+        request.auth.uid == request.resource.data.userId;
+    }
+
+    // Patch notes surveys - users can read and write their own survey responses
+    match /patchNotesSurveys/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // Analytics collection - custom analytics tracking
+    // Feature usage: /analytics/featureUsage/{userId}_{date}_{toolName}
+    match /analytics/featureUsage/{docId} {
+      allow create, update: if request.auth != null &&
+        docId.matches('^' + request.auth.uid + '_.*');
+      allow read: if request.auth != null &&
+        docId.matches('^' + request.auth.uid + '_.*');
+    }
+
+    // Sessions: /analytics/sessions/entries/{docId}
+    match /analytics/sessions/entries/{docId} {
+      allow create, update: if request.auth != null &&
+        request.resource.data.userId == request.auth.uid;
+      allow read: if request.auth != null &&
+        resource.data.userId == request.auth.uid;
+    }
+
+    // Page views: /analytics/pageViews/entries/{docId}
+    match /analytics/pageViews/entries/{docId} {
+      allow create: if request.auth != null &&
+        request.resource.data.userId == request.auth.uid;
+      allow read: if request.auth != null &&
+        resource.data.userId == request.auth.uid;
+    }
+
+    // Page durations: /analytics/pageDurations/entries/{docId}
+    match /analytics/pageDurations/entries/{docId} {
+      allow create: if request.auth != null &&
+        request.resource.data.userId == request.auth.uid;
+      allow read: if request.auth != null &&
+        resource.data.userId == request.auth.uid;
+    }
+
+    // Study tool performance - practice quizzes
+    match /analytics/studyToolPerformance/practiceQuizzes/{docId} {
+      allow create: if request.auth != null &&
+        request.resource.data.userId == request.auth.uid;
+      allow read: if request.auth != null &&
+        resource.data.userId == request.auth.uid;
+    }
+
+    // Study tool performance - flashcard sessions
+    match /analytics/studyToolPerformance/flashcardSessions/{docId} {
+      allow create: if request.auth != null &&
+        request.resource.data.userId == request.auth.uid;
+      allow read: if request.auth != null &&
+        resource.data.userId == request.auth.uid;
+    }
+
+    // Study tool performance - notes generated
+    match /analytics/studyToolPerformance/notesGenerated/{docId} {
+      allow create, update: if request.auth != null &&
+        docId.matches('^' + request.auth.uid + '_.*');
+      allow read: if request.auth != null &&
+        docId.matches('^' + request.auth.uid + '_.*');
+    }
+
+    // Study tool performance - weekly plans
+    match /analytics/studyToolPerformance/weeklyPlans/{docId} {
+      allow create: if request.auth != null &&
+        request.resource.data.userId == request.auth.uid;
+      allow read: if request.auth != null &&
+        resource.data.userId == request.auth.uid;
+    }
+
+    // Errors: /analytics/errors/entries/{docId}
+    match /analytics/errors/entries/{docId} {
+      allow create: if request.auth != null;
+      allow read: if request.auth != null &&
+        resource.data.userId == request.auth.uid;
+    }
+
+    // Performance - page load times
+    match /analytics/performance/pageLoadTimes/{docId} {
+      allow create: if request.auth != null &&
+        request.resource.data.userId == request.auth.uid;
+      allow read: if request.auth != null &&
+        resource.data.userId == request.auth.uid;
+    }
+
+    // Daily logins: /analytics/dailyLogins/users/{userId}_{date}
+    match /analytics/dailyLogins/users/{docId} {
+      allow create, update: if request.auth != null &&
+        docId.matches('^' + request.auth.uid + '_.*');
+      allow read: if request.auth != null &&
+        docId.matches('^' + request.auth.uid + '_.*');
+    }
+
+    // Daily signups - individual user records
+    match /analytics/dailySignups/users/{docId} {
+      allow create: if request.auth != null &&
+        request.resource.data.userId == request.auth.uid;
+      allow read: if request.auth != null &&
+        resource.data.userId == request.auth.uid;
+    }
+
+    // Daily signups - aggregated counts (anyone can read, only system can write)
+    match /analytics/dailySignups/counts/{date} {
+      allow read: if request.auth != null;
+      allow create, update: if request.auth != null;
+    }
+
+    // Learning Assistant Conversations - users can only access their own conversations
+    match /learningAssistantConversations/{conversationId} {
+      allow read: if request.auth != null &&
+        resource.data.userId == request.auth.uid;
+      allow create: if request.auth != null &&
+        request.resource.data.userId == request.auth.uid;
+      allow update, delete: if request.auth != null &&
+        resource.data.userId == request.auth.uid;
+    }
+
+    // Learning Assistant Analytics - daily aggregated data (read by authenticated users, write by any authenticated user)
+    match /learningAssistantAnalytics/{date} {
+      allow read: if request.auth != null;
+      allow create, update: if request.auth != null;
+    }
+
+    // Shared Flashcard Sets - public library for flashcard sharing
+    match /sharedFlashcardSets/{shareCode} {
+      // Any authenticated user can read shared sets
+      allow read: if request.auth != null;
+      // Only the owner can create or delete
+      allow create: if request.auth != null && request.resource.data.ownerId == request.auth.uid;
+      allow delete: if request.auth != null &&
+        resource.data.ownerId == request.auth.uid;
+      // Owner can update anything, other users can only update viewCount, likeCount and likedBy
+      allow update: if request.auth != null && (
+        // Owner can update anything
+        resource.data.ownerId == request.auth.uid ||
+        // Other users can only update viewCount (for view tracking), likeCount and likedBy (for likes)
+        (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['viewCount', 'likeCount', 'likedBy']))
+      );
+    }
+
+    // Default deny all other documents
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

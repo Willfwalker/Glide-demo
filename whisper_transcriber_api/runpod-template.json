@@ -1,0 +1,80 @@
+{
+  "name": "Whisper Transcription API",
+  "description": "High-performance speech-to-text transcription service using faster-whisper with GPU acceleration",
+  "readme": "# Whisper Transcription API for RunPod\n\nThis template provides a GPU-accelerated Whisper transcription service optimized for RunPod deployment.\n\n## Features\n- Fast transcription using faster-whisper\n- GPU acceleration with CUDA support\n- Voice Activity Detection (VAD) for improved accuracy\n- Firebase authentication\n- Support for multiple audio formats\n- RESTful API with FastAPI\n\n## Configuration\n\n### Required Environment Variables\n- `FIREBASE_SERVICE_ACCOUNT_KEY`: Firebase service account JSON (required for authentication)\n\n### Optional Environment Variables\n- `NODE_ENV`: Set to 'development' for local Whisper, 'production' for RunPod API (default: development)\n- `WHISPER_MODEL_SIZE`: Model size - tiny, base, small, medium, large (default: base)\n- `PORT`: Server port (default: 8000)\n- `HOST`: Server host (default: 0.0.0.0)\n\n### GPU Requirements\n- Minimum: 4GB VRAM (for base model)\n- Recommended: 8GB+ VRAM (for larger models)\n- Compatible with RTX 3080, RTX 4080, RTX 4090, A100, etc.\n\n## API Endpoints\n- `GET /`: API information and status\n- `GET /health`: Health check endpoint\n- `POST /transcribe`: Transcribe audio file (requires authentication)\n- `GET /docs`: Interactive API documentation\n\n## Usage\n1. Upload audio file to `/transcribe` endpoint\n2. Include Firebase ID token in Authorization header\n3. Receive transcription results in JSON format\n\n## Supported Audio Formats\nWAV, MP3, M4A, FLAC, OGG, AAC, WMA, WEBM, MP4 (max 100MB)",
+  "dockerArgs": "",
+  "containerDiskInGb": 20,
+  "volumeDiskInGb": 10,
+  "volumeMountPath": "/app/models",
+  "ports": "8000/http",
+  "env": [
+    {
+      "key": "NODE_ENV",
+      "value": "development",
+      "description": "Environment mode - 'development' for local Whisper, 'production' for RunPod API"
+    },
+    {
+      "key": "WHISPER_MODEL_SIZE",
+      "value": "base",
+      "description": "Whisper model size: tiny, base, small, medium, large (affects accuracy vs speed)"
+    },
+    {
+      "key": "PORT",
+      "value": "8000",
+      "description": "Server port"
+    },
+    {
+      "key": "HOST",
+      "value": "0.0.0.0",
+      "description": "Server host"
+    },
+    {
+      "key": "FIREBASE_SERVICE_ACCOUNT_KEY",
+      "value": "",
+      "description": "Firebase service account JSON string (required for authentication)"
+    },
+    {
+      "key": "TORCH_CUDA_ARCH_LIST",
+      "value": "6.0;6.1;7.0;7.5;8.0;8.6+PTX",
+      "description": "CUDA architecture list for GPU compatibility"
+    },
+    {
+      "key": "PYTORCH_CUDA_ALLOC_CONF",
+      "value": "max_split_size_mb:128",
+      "description": "PyTorch CUDA memory allocation configuration"
+    },
+    {
+      "key": "CUDA_VISIBLE_DEVICES",
+      "value": "0",
+      "description": "GPU device to use"
+    },
+    {
+      "key": "OMP_NUM_THREADS",
+      "value": "4",
+      "description": "Number of OpenMP threads"
+    }
+  ],
+  "startScript": "python -m uvicorn main:app --host 0.0.0.0 --port 8000 --workers 1",
+  "category": "AI/ML",
+  "isPublic": false,
+  "isServerless": false,
+  "minGpuCount": 1,
+  "minVcpuCount": 2,
+  "minMemoryInGb": 8,
+  "gpuTypes": [
+    "RTX 3080",
+    "RTX 3080 Ti",
+    "RTX 3090",
+    "RTX 4080",
+    "RTX 4090",
+    "RTX A4000",
+    "RTX A5000",
+    "RTX A6000",
+    "A100 40GB",
+    "A100 80GB"
+  ],
+  "supportedCudaVersions": [
+    "12.1",
+    "11.8"
+  ]
+}

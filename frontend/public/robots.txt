@@ -1,0 +1,24 @@
+# Glide - Robots.txt
+# Allow search engines to index public pages only
+
+User-agent: *
+# Public pages - allow indexing
+Allow: /landing
+Allow: /privacy
+Allow: /terms
+Allow: /cookies
+
+# Protected pages - disallow indexing
+Disallow: /dashboard
+Disallow: /courses
+Disallow: /study-center
+Disallow: /settings
+Disallow: /assignments
+Disallow: /announcements
+Disallow: /calendar
+Disallow: /todo
+Disallow: /api
+Disallow: /setup-wizard
+
+# Sitemap location
+Sitemap: https://yourdomain.com/sitemap.xml

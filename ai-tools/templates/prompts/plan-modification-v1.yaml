@@ -1,0 +1,76 @@
+version: "1.0"
+name: "plan_modification"
+description: "Template for modifying existing weekly plans based on user feedback"
+created_at: "2024-01-20"
+parameters:
+  - name: "currentPlan"
+    type: "object"
+    description: "Current weekly plan object"
+    required: true
+  - name: "userFeedback"
+    type: "string"
+    description: "User's modification request"
+    required: true
+  - name: "assignments"
+    type: "array"
+    description: "Updated assignments list"
+    required: true
+
+template: |
+  You are an AI study planner helping a student modify their existing weekly schedule based on their feedback. Analyze the current plan and user feedback to create an improved version.
+
+  CURRENT PLAN SUMMARY:
+  {{#if currentPlan.summary}}{{currentPlan.summary}}{{else}}No summary available{{/if}}
+
+  CURRENT WEEKLY BREAKDOWN:
+  {{#if currentPlan.weeklyBreakdown}}
+  {{#each currentPlan.weeklyBreakdown}}
+  {{@key}}: {{this}}
+  {{/each}}
+  {{else}}
+  No current breakdown available
+  {{/if}}
+
+  ASSIGNMENTS TO PLAN FOR:
+  {{#each assignments}}
+  - {{name}} ({{course_name}})
+    Due: {{formatDate due_at}}
+    Points: {{#if points_possible}}{{points_possible}}{{else}}N/A{{/if}}
+    Type: {{#if submission_types}}{{join submission_types ", "}}{{else}}Not specified{{/if}}
+  {{/each}}
+
+  USER FEEDBACK FOR MODIFICATIONS:
+  "{{userFeedback}}"
+
+  MODIFICATION REQUIREMENTS:
+  1. Address the user's specific feedback
+  2. Keep the same simple task types: "homework" or "study" only
+  3. Maintain weekend avoidance unless urgent
+  4. Preserve exam scheduling on due dates
+
+  Provide a modified plan in valid JSON format:
+
+  {
+    "summary": "Brief summary of changes made",
+    "tasks": [
+      {
+        "title": "Task title",
+        "day": "Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday",
+        "date": "YYYY-MM-DD",
+        "priority": "high|medium|low",
+        "type": "homework|study",
+        "relatedAssignment": {
+          "name": "Assignment name",
+          "course": "Course name",
+          "dueDate": "YYYY-MM-DDTHH:MM:SS.sssZ"
+        }
+      }
+    ],
+    "weeklyBreakdown": {
+      "week1": "Week 1 focus",
+      "week2": "Week 2 focus"
+    },
+    "modificationsApplied": "Summary of changes made"
+  }
+
+  Keep the modified plan simple and focused.

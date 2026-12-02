@@ -1,0 +1,15 @@
+<svg width="200" height="200" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Adaptive version using CSS variables (works in modern browsers) -->
+  <style>
+    :root {
+      --glide-icon-bg: #4169E1;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --glide-icon-bg: #5b7ff5;
+      }
+    }
+  </style>
+  <rect width="200" height="200" rx="40" fill="var(--glide-icon-bg)"/>
+  <text x="100" y="115" font-family="system-ui, -apple-system, sans-serif" font-size="58" font-weight="700" fill="white" text-anchor="middle" dominant-baseline="middle">Glide</text>
+</svg>

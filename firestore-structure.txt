@@ -1,0 +1,243 @@
+Firestore Database Structure
+============================
+
+Root Collections:
+├── users (collection)
+   └── {userId} (document)
+       ├── assignments (subcollection)
+       │   └── {assignmentId} (document)
+       │       ├── due_at: timestamp
+       │       ├── course_id: string
+       │       ├── name: string
+       │       ├── description: string
+       │       └── ... (other assignment fields)
+       │
+       ├── announcements (subcollection)
+       │   └── {announcementId} (document)
+       │       ├── posted_at: timestamp
+       │       ├── course_id: string
+       │       ├── title: string
+       │       ├── message: string
+       │       └── ... (other announcement fields)
+       │
+       ├── calendar_events (subcollection)
+       │   └── {eventId} (document)
+       │       ├── start: timestamp
+       │       ├── end: timestamp
+       │       ├── title: string
+       │       └── ... (other event fields)
+       │
+       ├── todos (subcollection)
+       │   └── {todoId} (document)
+       │       ├── createdAt: timestamp
+       │       ├── completed: boolean
+       │       ├── dueDate: timestamp
+       │       ├── type: string
+       │       └── ... (other todo fields)
+       │
+       ├── conversations (subcollection)
+       │   └── {conversationId} (document)
+       │       ├── createdAt: timestamp
+       │       ├── messages: array
+       │       ├── title: string
+       │       └── ... (other conversation fields)
+       │
+       ├── courses (subcollection)
+       │   └── {courseId} (document)
+       │       ├── name: string
+       │       ├── enrollment_term_id: string
+       │       ├── course_code: string
+       │       ├── start_at: timestamp
+       │       ├── end_at: timestamp
+       │       └── ... (other course fields)
+       │
+       ├── favorites (subcollection)
+       │   └── {favoriteId} (document)
+       │       ├── course_id: string
+       │       ├── course_name: string
+       │       ├── color: string
+       │       ├── createdAt: timestamp
+       │       └── ... (other favorite fields)
+       │
+       ├── grades (subcollection)
+       │   └── {gradeId} (document)
+       │       ├── assignment_id: string
+       │       ├── course_id: string
+       │       ├── score: number
+       │       ├── points_possible: number
+       │       ├── grade: string
+       │       └── ... (other grade fields)
+       │
+       ├── removed_courses (subcollection)
+       │   └── {removedCourseId} (document)
+       │       ├── course_id: string
+       │       ├── course_name: string
+       │       ├── removed_at: timestamp
+       │       ├── reason: string
+       │       └── ... (other removed course fields)
+       │
+       ├── submissions (subcollection)
+       │   └── {submissionId} (document)
+       │       ├── assignment_id: string
+       │       ├── submitted_at: timestamp
+       │       ├── workflow_state: string
+       │       ├── body: string
+       │       ├── attachments: array
+       │       └── ... (other submission fields)
+       │
+       ├── quizzes (subcollection)
+       │   └── {quizId} (document)
+       │       ├── course_id: number
+       │       ├── title: string
+       │       ├── description: string
+       │       ├── quiz_type: string
+       │       ├── time_limit: number
+       │       ├── allowed_attempts: number
+       │       ├── due_at: timestamp
+       │       ├── unlock_at: timestamp
+       │       ├── lock_at: timestamp
+       │       ├── points_possible: number
+       │       ├── question_count: number
+       │       ├── published: boolean
+       │       ├── shuffle_answers: boolean
+       │       ├── show_correct_answers: boolean
+       │       ├── one_question_at_a_time: boolean
+       │       ├── cant_go_back: boolean
+       │       ├── access_code: string
+       │       ├── ip_filter: string
+       │       ├── require_lockdown_browser: boolean
+       │       ├── require_lockdown_browser_for_results: boolean
+       │       ├── require_lockdown_browser_monitor: boolean
+       │       ├── lockdown_browser_monitor_data: string
+       │       ├── html_url: string
+       │       ├── mobile_url: string
+       │       ├── preview_url: string
+       │       ├── speed_grader_url: string
+       │       ├── quiz_extensions_url: string
+       │       ├── assignment_id: number
+       │       ├── assignment_group_id: number
+       │       ├── all_dates: array
+       │       ├── version_number: number
+       │       ├── question_types: array
+       │       ├── has_access_code: boolean
+       │       ├── post_to_sis: boolean
+       │       ├── migration_id: string
+       │       ├── in_paced_course: boolean
+       │       ├── only_visible_to_overrides: boolean
+       │       ├── updatedAt: timestamp
+       │       ├── lastSyncedAt: timestamp
+       │       └── dataSource: string
+       │
+       ├── quiz_questions (subcollection)
+       │   └── {questionId} (document)
+       │       ├── quiz_id: number
+       │       ├── course_id: number
+       │       ├── question_name: string
+       │       ├── question_text: string
+       │       ├── question_type: string
+       │       ├── position: number
+       │       ├── points_possible: number
+       │       ├── correct_comments: string
+       │       ├── incorrect_comments: string
+       │       ├── neutral_comments: string
+       │       ├── answers: array
+       │       ├── variables: array
+       │       ├── formulas: array
+       │       ├── answer_tolerance: number
+       │       ├── formula_decimal_places: number
+       │       ├── matches: array
+       │       ├── matching_answer_incorrect_matches: string
+       │       ├── text_after_answers: string
+       │       ├── assessment_question_id: number
+       │       ├── updatedAt: timestamp
+       │       ├── lastSyncedAt: timestamp
+       │       └── dataSource: string
+       │
+       ├── quiz_submissions (subcollection)
+       │   └── {submissionId} (document)
+       │       ├── quiz_id: number
+       │       ├── course_id: number
+       │       ├── user_id: number
+       │       ├── submission_id: number
+       │       ├── started_at: timestamp
+       │       ├── finished_at: timestamp
+       │       ├── end_at: timestamp
+       │       ├── attempt: number
+       │       ├── extra_attempts: number
+       │       ├── extra_time: number
+       │       ├── manually_unlocked: boolean
+       │       ├── time_spent: number
+       │       ├── score: number
+       │       ├── score_before_regrade: number
+       │       ├── kept_score: number
+       │       ├── fudge_points: number
+       │       ├── has_seen_results: boolean
+       │       ├── workflow_state: string
+       │       ├── overdue_and_needs_submission: boolean
+       │       ├── excused: boolean
+       │       ├── html_url: string
+       │       ├── result_url: string
+       │       ├── quiz_version: number
+       │       ├── validation_token: string
+       │       ├── submission_data: array
+       │       ├── updatedAt: timestamp
+       │       ├── lastSyncedAt: timestamp
+       │       └── dataSource: string
+       │
+       ├── quiz_attempts (subcollection)
+       │   └── {attemptId} (document)
+       │       ├── quiz_id: number
+       │       ├── quiz_submission_id: number
+       │       ├── course_id: number
+       │       ├── attempt_number: number
+       │       ├── started_at: timestamp
+       │       ├── current_question_id: number
+       │       ├── answers: map
+       │       ├── time_remaining: number
+       │       ├── is_preview: boolean
+       │       ├── auto_save_enabled: boolean
+       │       ├── last_auto_save: timestamp
+       │       ├── session_token: string
+       │       ├── updatedAt: timestamp
+       │       └── status: string
+       │
+       ├── materials (subcollection)
+       │   └── {materialId} (document)
+       │       ├── id: number
+       │       ├── type: string (file or folder)
+       │       ├── name: string
+       │       ├── course_id: number
+       │       ├── filename: string (for files)
+       │       ├── size: number (for files)
+       │       ├── content_type: string (for files)
+       │       ├── mime_class: string (for files)
+       │       ├── url: string (for files)
+       │       ├── folder_id: number (for files)
+       │       ├── full_name: string (for folders)
+       │       ├── files_count: number (for folders)
+       │       ├── folders_count: number (for folders)
+       │       ├── parent_folder_id: number (for folders)
+       │       ├── for_submissions: boolean (for folders)
+       │       ├── created_at: timestamp
+       │       ├── updated_at: timestamp
+       │       ├── locked: boolean
+       │       ├── hidden: boolean
+       │       ├── thumbnail_url: string (optional)
+       │       ├── lastSyncedAt: timestamp
+       │       └── dataSource: string
+       │
+       └── sync_metadata (subcollection)
+           └── {syncId} (document)
+               ├── data_type: string (e.g., "assignments", "courses", "grades")
+               ├── last_sync: timestamp
+               ├── sync_status: string
+               ├── error_message: string (optional)
+               └── ... (other sync metadata fields)
+
+Notes:
+------
+- All user-specific data is stored as subcollections under the users/{userId} document
+- This structure provides better security rules and data isolation per user
+- Canvas API data (assignments, courses, grades, etc.) is synced and stored per user
+- Each subcollection has appropriate Firestore indexes for efficient querying
+- The sync_metadata subcollection tracks Canvas API synchronization status
